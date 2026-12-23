@@ -35,12 +35,9 @@
     clearHistoryBtn: document.getElementById('clearHistoryBtn'),
   };
 
-  // --- Formatting & math helpers ---
-
   function normalizeNumber(value) {
     if (!Number.isFinite(value)) return null;
     if (Object.is(value, -0) || Math.abs(value) < 1e-15 && value === 0) return '0';
-    // Strip IEEE-754 floating-point artifacts like 0.30000000000000004
     const cleaned = parseFloat(value.toPrecision(12));
     if (Object.is(cleaned, -0)) return '0';
     if (Math.abs(cleaned) >= 1e15 || (cleaned !== 0 && Math.abs(cleaned) < 1e-9)) {
@@ -81,8 +78,6 @@
   function countDigits(str) {
     return str.replace(/[^0-9]/g, '').length;
   }
-
-  // --- State actions ---
 
   function resetAll() {
     state.current = '0';
@@ -224,7 +219,6 @@
 
     const inputVal = parseFloat(state.current);
 
-    // Pressing a different operator before entering the next operand swaps it cleanly.
     if (state.operator !== null && state.waitingForOperand) {
       state.operator = nextOp;
       state.expression = `${formatForDisplay(normalizeNumber(state.previous))} ${nextOp}`;
@@ -317,8 +311,6 @@
     render();
   }
 
-  // --- History ---
-
   function loadHistory() {
     try {
       const raw = localStorage.getItem(STORAGE_KEYS.history);
@@ -333,7 +325,6 @@
     try {
       localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(state.history));
     } catch {
-      // Ignore storage quota/access errors
     }
   }
 
@@ -387,8 +378,6 @@
     els.historyToggle.setAttribute('aria-expanded', String(open));
   }
 
-  // --- Theme ---
-
   function applyTheme(theme) {
     const resolved = theme === 'light' ? 'light' : 'dark';
     document.documentElement.setAttribute('data-theme', resolved);
@@ -399,7 +388,6 @@
     try {
       localStorage.setItem(STORAGE_KEYS.theme, resolved);
     } catch {
-      // Ignore storage errors
     }
   }
 
@@ -418,8 +406,6 @@
       applyTheme('dark');
     }
   }
-
-  // --- Rendering ---
 
   function render() {
     const displayText = formatForDisplay(state.current);
@@ -459,8 +445,6 @@
     btn.classList.add('is-pressed');
     window.setTimeout(() => btn.classList.remove('is-pressed'), 110);
   }
-
-  // --- Event wiring ---
 
   els.keypad.addEventListener('click', (event) => {
     const btn = event.target.closest('button[data-action]');
@@ -538,7 +522,6 @@
       handleOperator(op);
       flashButton(`[data-action="operator"][data-value="${op}"]`);
     } else if (key === 'Enter' || key === '=') {
-      // Avoid intercepting Enter when focused on a topbar or history control
       if (
         key === 'Enter' &&
         event.target.closest('button') &&
@@ -564,7 +547,6 @@
     }
   });
 
-  // --- Init ---
   loadTheme();
   loadHistory();
   renderHistory();
